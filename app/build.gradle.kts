@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.othon.agendacontato"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.othon.agendacontato"
