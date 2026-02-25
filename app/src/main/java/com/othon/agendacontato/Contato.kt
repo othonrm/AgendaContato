@@ -1,5 +1,8 @@
 package com.othon.agendacontato
 
-class Contato {
-//    nome: string
-}
+data class Contato(
+    val nome: String,
+    val telefone: String,
+    val email: String,
+    val descricao: String,
+)

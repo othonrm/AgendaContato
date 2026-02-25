@@ -22,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.othon.agendacontato.ui.theme.AgendaContatoTheme
@@ -34,10 +33,44 @@ class MainActivity : ComponentActivity() {
 
         var lista = mutableListOf<Contato>()
 
+        fun onGravar(
+            nome: String,
+            telefone: String,
+            email: String,
+            descricao: String,
+        ) {
+            val newContato =
+                Contato(
+                    nome,
+                    telefone,
+                    email,
+                    descricao,
+                )
+            lista.add(newContato)
+        }
+
+        fun onPesquisar(nome: String): Contato? {
+            for (contato in lista) {
+                if (contato.nome.contains(nome)) {
+                    return contato
+                }
+            }
+            return null
+        }
+
         setContent {
             AgendaContatoTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     ContatoFormulario(
+                        gravar = { nome, telefone, email, descricao ->
+                            onGravar(
+                                nome,
+                                telefone,
+                                email,
+                                descricao,
+                            )
+                        },
+                        pesquisar = { nome -> onPesquisar(nome) },
                         modifier = Modifier.padding(innerPadding),
                     )
                 }
@@ -47,7 +80,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun ContatoFormulario(modifier: Modifier = Modifier) {
+fun ContatoFormulario(
+    gravar: (String, String, String, String) -> Unit,
+    pesquisar: (String) -> Contato?,
+    modifier: Modifier = Modifier,
+) {
     var nome by remember { mutableStateOf("") }
     var telefone by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -79,22 +116,26 @@ fun ContatoFormulario(modifier: Modifier = Modifier) {
         Row {
             Button(onClick = {
                 Log.d("MainActivity", "Gravar!!!")
+                gravar(nome, telefone, email, descricao)
+                nome = ""
+                telefone = ""
+                email = ""
+                descricao = ""
             }) {
                 Text("Gravar")
             }
             Button(onClick = {
                 Log.d("MainActivity", "Pesquisar!!!")
+                val contato = pesquisar(nome)
+                if (contato != null) {
+                    nome = contato.nome
+                    telefone = contato.telefone
+                    email = contato.email
+                    descricao = contato.descricao
+                }
             }) {
                 Text("Pesquisar")
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    AgendaContatoTheme {
-        ContatoFormulario()
     }
 }
